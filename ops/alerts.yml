@@ -1,0 +1,9 @@
+groups:
+- name: app
+  rules:
+  - {alert: GeneratePathBroken, expr: 'synthetic_ok == 0 or absent(synthetic_ok)', for: 2m}
+  - {alert: WorkerDown, expr: 'workers_alive < 1 or up{instance="api:8000"} == 0', for: 1m}
+  - {alert: QueueBacklog, expr: 'queue_length > 40', for: 3m}
+  - {alert: JobFailures, expr: 'jobs_recent{status="failed"} > 5', for: 1m}
+  - {alert: AuthFailureSpike, expr: 'increase(auth_failures_total[5m]) > 20'}
+  - {alert: AbnormalVolume, expr: 'sum(rate(http_requests_total{route!="/metrics"}[1m])) > 30', for: 1m}

@@ -1,0 +1,14 @@
+name: security
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: "! grep -rn localhost web/"
+      - run: docker run --rm -v "$PWD:/r" zricethezav/gitleaks:v8.21.2 detect --source=/r --redact
+      - run: pipx run pip-audit -r app/requirements.txt
+      - run: docker build -t app ./app
+      - run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 image --exit-code 1 --severity CRITICAL --ignore-unfixed app
+      - run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 image --severity HIGH app
